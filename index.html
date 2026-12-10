@@ -6,18 +6,176 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#721f36">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Y32nyJ366v0aPXjAkut934f/5Cammr0HFsIP0HZ5lk=' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none';">
   <title>正久電機廠｜客戶問卷</title>
   <meta property="og:title" content="正久電機廠｜客戶問卷">
   <meta property="og:description" content="請使用正久提供的完整邀請連結開啟。">
-  <link rel="stylesheet" href="./access.css">
-  <script src="./access.js" type="module"></script>
+  <link rel="icon" href="data:,">
+  <style>:root {
+--paper: #edf2f0;
+--paper-edge: #e6edeb;
+--paper-center: #f3f7f5;
+--paper-pattern:
+repeating-linear-gradient(0deg, #253c3708 0 1px, transparent 1px 14px),
+linear-gradient(90deg, var(--paper-edge), var(--paper-center) 45%, var(--paper));
+--card: #fbfdfc;
+--line: #cad4d1;
+--ink: #202826;
+--accent: #842a44;
+background-color: var(--paper);
+background-image: var(--paper-pattern);
+}
+body {
+margin: 0;
+background: transparent;
+color: var(--ink);
+font-family: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+.access {
+width: min(420px, calc(100% - 36px));
+box-sizing: border-box;
+margin: 24vh auto 0;
+text-align: center;
+}
+.access h1 { margin: 26px 0 0; font-size: 22px; letter-spacing: .08em; }
+.access p { margin: 8px 0 0; line-height: 1.7; }
+.access [hidden] { display: none; }
+.access button {
+min-height: 44px;
+margin-top: 18px;
+padding: 10px 22px;
+border: 0;
+border-radius: 4px;
+background: var(--accent);
+color: white;
+font: inherit;
+font-weight: 700;
+}
+.cycle { position: relative; width: 76px; height: 76px; margin: auto; }
+.cycle::before { content: ""; position: absolute; inset: 7px; border: 1px solid #b9c6c2; border-radius: 50%; }
+.cycle i {
+position: absolute;
+top: 31px;
+left: 31px;
+width: 14px;
+height: 14px;
+border-radius: 50%;
+background: #b9c6c2;
+box-shadow: 0 0 0 4px var(--paper-center);
+animation: light 1.5s ease-in-out infinite;
+}
+.cycle i:nth-child(1) { transform: rotate(0deg) translateY(-31px); }
+.cycle i:nth-child(2) { transform: rotate(72deg) translateY(-31px); animation-delay: .3s; }
+.cycle i:nth-child(3) { transform: rotate(144deg) translateY(-31px); animation-delay: .6s; }
+.cycle i:nth-child(4) { transform: rotate(216deg) translateY(-31px); animation-delay: .9s; }
+.cycle i:nth-child(5) { transform: rotate(288deg) translateY(-31px); animation-delay: 1.2s; }
+.stopped .cycle { display: none; }
+@keyframes light {
+0%, 60%, 100% { background-color: #b9c6c2; }
+20% { background-color: #842a44; }
+}
+@media (prefers-reduced-motion: reduce) {
+.cycle i { animation-duration: 4s; }
+}</style>
 </head>
 <body>
-  <main class="access" id="access-message" role="status">
-    <h1>開啟客戶問卷</h1>
-    <p id="status-text">正在確認邀請連結。</p>
+  <main class="access" id="access-message">
+    <div class="cycle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>正久電機廠</h1>
+    <p id="status-text" role="status">問卷讀取中</p>
+    <button id="reload" type="button" hidden>重新讀取</button>
     <noscript><p>請啟用 JavaScript 並使用完整的邀請連結。</p></noscript>
   </main>
+  <script>(() => {
+const FORM_PATH = "./customer-form.bin?v=15c1a082d807";
+const root = document.querySelector("#access-message");
+const status = document.querySelector("#status-text");
+const reload = document.querySelector("#reload");
+const invite = new URLSearchParams(location.hash.slice(1)).get("invite");
+reload.addEventListener("click", () => location.reload());
+const reopen = () => location.reload();
+addEventListener("hashchange", reopen);
+function stop(message, canReload) {
+root.classList.add("stopped");
+status.textContent = message;
+reload.hidden = !canReload;
+}
+function download(path) {
+return new Promise((resolve, reject) => {
+let started = 0;
+let pending = 0;
+function attempt() {
+if (started === 3) return;
+started++;
+pending++;
+fetch(path).then(response => {
+if (!response.ok) throw new Error("unavailable");
+return response.arrayBuffer();
+}).then(resolve, () => {
+pending--;
+if (started < 3) setTimeout(attempt, 500);
+else if (!pending) reject(new Error("unavailable"));
+});
+}
+attempt();
+setTimeout(attempt, 2500);
+setTimeout(attempt, 7000);
+setTimeout(() => reject(new Error("timeout")), 25000);
+});
+}
+async function open(buffer, keyPromise) {
+const bytes = new Uint8Array(buffer);
+return crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, await keyPromise, bytes.subarray(12));
+}
+async function showImage(image, keyPromise) {
+try {
+const plain = await open(await download(image.dataset.media), keyPromise);
+image.src = URL.createObjectURL(new Blob([plain], { type: image.dataset.type }));
+} catch (_) {
+}
+image.classList.remove("media-loading");
+}
+async function start() {
+if (!invite || !/^[A-Za-z0-9_-]{43}$/.test(invite)) {
+stop("請使用正久提供的完整邀請連結。", false);
+return;
+}
+const slow = setTimeout(() => { status.textContent = "網路較慢，仍在讀取，請稍候。"; }, 3000);
+let buffer;
+try {
+buffer = await download(FORM_PATH);
+} catch (_) {
+stop("目前無法讀取問卷，請確認網路後重新讀取。", true);
+return;
+} finally {
+clearTimeout(slow);
+}
+let bundle;
+let keyPromise;
+try {
+const encoded = invite.replace(/-/g, "+").replace(/_/g, "/");
+const rawKey = Uint8Array.from(atob(encoded + "="), character => character.charCodeAt(0));
+keyPromise = crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["decrypt"]);
+bundle = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(await open(buffer, keyPromise)));
+} catch (_) {
+stop("無法開啟問卷。請確認連結完整，或向正久索取最新連結。", false);
+return;
+}
+removeEventListener("hashchange", reopen);
+const style = document.createElement("style");
+style.textContent = bundle.styles;
+document.head.append(style);
+document.title = bundle.title;
+document.body.innerHTML = bundle.body;
+const script = document.createElement("script");
+const scriptUrl = URL.createObjectURL(new Blob([bundle.script], { type: "text/javascript" }));
+script.type = "module";
+script.src = scriptUrl;
+script.addEventListener("load", () => URL.revokeObjectURL(scriptUrl), { once: true });
+document.head.append(script);
+document.querySelectorAll("img[data-media]").forEach(image => showImage(image, keyPromise));
+}
+start();
+})();</script>
 </body>
 </html>
