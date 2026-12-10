@@ -6,24 +6,16 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#721f36">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Y32nyJ366v0aPXjAkut934f/5Cammr0HFsIP0HZ5lk=' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9dDGw4a0wjxvxPkvaWpnjIrRJcZbYAVC+qf4xXSKIN4=' blob:; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none';">
   <title>正久電機廠｜客戶問卷</title>
   <meta property="og:title" content="正久電機廠｜客戶問卷">
   <meta property="og:description" content="請使用正久提供的完整邀請連結開啟。">
   <link rel="icon" href="data:,">
   <style>:root {
---paper: #edf2f0;
---paper-edge: #e6edeb;
---paper-center: #f3f7f5;
---paper-pattern:
-repeating-linear-gradient(0deg, #253c3708 0 1px, transparent 1px 14px),
-linear-gradient(90deg, var(--paper-edge), var(--paper-center) 45%, var(--paper));
---card: #fbfdfc;
---line: #cad4d1;
---ink: #202826;
+--paper: #f3f3f3;
+--ink: #242424;
 --accent: #842a44;
 background-color: var(--paper);
-background-image: var(--paper-pattern);
 }
 body {
 margin: 0;
@@ -52,7 +44,7 @@ font: inherit;
 font-weight: 700;
 }
 .cycle { position: relative; width: 76px; height: 76px; margin: auto; }
-.cycle::before { content: ""; position: absolute; inset: 7px; border: 1px solid #b9c6c2; border-radius: 50%; }
+.cycle::before { content: ""; position: absolute; inset: 7px; border: 1px solid #c8c8c8; border-radius: 50%; }
 .cycle i {
 position: absolute;
 top: 31px;
@@ -60,8 +52,8 @@ left: 31px;
 width: 14px;
 height: 14px;
 border-radius: 50%;
-background: #b9c6c2;
-box-shadow: 0 0 0 4px var(--paper-center);
+background: #c8c8c8;
+box-shadow: 0 0 0 4px var(--paper);
 animation: light 1.5s ease-in-out infinite;
 }
 .cycle i:nth-child(1) { transform: rotate(0deg) translateY(-31px); }
@@ -71,7 +63,7 @@ animation: light 1.5s ease-in-out infinite;
 .cycle i:nth-child(5) { transform: rotate(288deg) translateY(-31px); animation-delay: 1.2s; }
 .stopped .cycle { display: none; }
 @keyframes light {
-0%, 60%, 100% { background-color: #b9c6c2; }
+0%, 60%, 100% { background-color: #c8c8c8; }
 20% { background-color: #842a44; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -87,7 +79,7 @@ animation: light 1.5s ease-in-out infinite;
     <noscript><p>請啟用 JavaScript 並使用完整的邀請連結。</p></noscript>
   </main>
   <script>(() => {
-const FORM_PATH = "./customer-form.bin?v=15c1a082d807";
+const FORM_PATH = "./customer-form.bin?v=c7b38169cc35";
 const root = document.querySelector("#access-message");
 const status = document.querySelector("#status-text");
 const reload = document.querySelector("#reload");
@@ -104,14 +96,18 @@ function download(path) {
 return new Promise((resolve, reject) => {
 let started = 0;
 let pending = 0;
+let finished = false;
 function attempt() {
-if (started === 3) return;
+if (finished || started === 3) return;
 started++;
 pending++;
 fetch(path).then(response => {
 if (!response.ok) throw new Error("unavailable");
 return response.arrayBuffer();
-}).then(resolve, () => {
+}).then(buffer => {
+finished = true;
+resolve(buffer);
+}, () => {
 pending--;
 if (started < 3) setTimeout(attempt, 500);
 else if (!pending) reject(new Error("unavailable"));
