@@ -1,3 +1,35 @@
-body { margin: 0; background: #f6f3ee; color: #292222; font-family: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
-.access { width: min(460px, calc(100% - 36px)); box-sizing: border-box; margin: 12vh auto 0; padding: 24px; border: 1px solid #e6dfd6; border-top: 4px solid #842a44; border-radius: 8px; background: #fffcf8; }
+:root {
+  --paper: #edf2f0;
+  --paper-edge: #e6edeb;
+  --paper-center: #f3f7f5;
+  --paper-pattern:
+    repeating-linear-gradient(0deg, #253c3708 0 1px, transparent 1px 14px),
+    linear-gradient(90deg, var(--paper-edge), var(--paper-center) 45%, var(--paper));
+  --card: #fbfdfc;
+  --line: #cad4d1;
+  --ink: #202826;
+  --accent: #842a44;
+
+  background-color: var(--paper);
+  background-image: var(--paper-pattern);
+}
+
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+.access {
+  width: min(460px, calc(100% - 36px));
+  box-sizing: border-box;
+  margin: 12vh auto 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--card);
+}
+
 .access h1 { margin-top: 0; font-size: 24px; }
